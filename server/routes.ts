@@ -40,6 +40,7 @@ export async function registerRoutes(
     if (body.jobUrl !== undefined) updates.jobUrl = body.jobUrl;
     if (body.notes !== undefined) updates.notes = body.notes;
     if (body.salaryK !== undefined) updates.salaryK = body.salaryK;
+    if (body.location !== undefined) updates.location = body.location;
 
     if (body.status !== undefined) {
       if (!STATUSES.includes(body.status)) {
