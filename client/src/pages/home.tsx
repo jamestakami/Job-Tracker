@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Prospect } from "@shared/schema";
 import { STATUSES, INTEREST_LEVELS } from "@shared/schema";
 import { ProspectCard } from "@/components/prospect-card";
 import { AddProspectForm } from "@/components/add-prospect-form";
-import { Briefcase, Plus } from "lucide-react";
+import { Briefcase, MapPin, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -119,14 +119,29 @@ function KanbanColumn({
 
 export default function Home() {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [locationFilter, setLocationFilter] = useState("All");
 
   const { data: prospects, isLoading } = useQuery<Prospect[]>({
     queryKey: ["/api/prospects"],
   });
 
+  const uniqueLocations = useMemo(() => {
+    const cities = (prospects ?? [])
+      .map((p) => p.location?.trim())
+      .filter((loc): loc is string => !!loc);
+    return Array.from(new Set(cities)).sort();
+  }, [prospects]);
+
+  const filteredProspects = useMemo(() => {
+    if (locationFilter === "All") return prospects ?? [];
+    return (prospects ?? []).filter(
+      (p) => p.location?.trim() === locationFilter
+    );
+  }, [prospects, locationFilter]);
+
   const groupedByStatus = STATUSES.reduce(
     (acc, status) => {
-      acc[status] = (prospects ?? []).filter((p) => p.status === status);
+      acc[status] = filteredProspects.filter((p) => p.status === status);
       return acc;
     },
     {} as Record<string, Prospect[]>,
@@ -152,6 +167,30 @@ export default function Home() {
                 </p>
               </div>
             </div>
+
+            <div className="flex items-center gap-2 flex-1 justify-center max-w-xs">
+              <MapPin className="w-4 h-4 text-muted-foreground shrink-0" />
+              <Select
+                value={locationFilter}
+                onValueChange={setLocationFilter}
+              >
+                <SelectTrigger
+                  className="h-8 text-sm w-full"
+                  data-testid="filter-location-global"
+                >
+                  <SelectValue placeholder="All locations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All">All locations</SelectItem>
+                  {uniqueLocations.map((city) => (
+                    <SelectItem key={city} value={city}>
+                      {city}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" data-testid="button-add-prospect">

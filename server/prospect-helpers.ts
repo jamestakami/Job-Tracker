@@ -46,6 +46,12 @@ export function validateProspect(data: Record<string, unknown>): { valid: boolea
     }
   }
 
+  if (data.location !== undefined && data.location !== null) {
+    if (typeof data.location !== "string" || data.location.trim() === "") {
+      errors.push("Location must be a non-empty city name");
+    }
+  }
+
   return { valid: errors.length === 0, errors };
 }
 

@@ -40,6 +40,7 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
       interestLevel: "Medium",
       notes: "",
       salaryK: null,
+      location: "",
     },
   });
 
@@ -121,6 +122,25 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">k</span>
                 </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="location"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Location (optional)</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="e.g. San Francisco"
+                  {...field}
+                  value={field.value ?? ""}
+                  data-testid="input-location"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

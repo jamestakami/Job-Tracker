@@ -47,6 +47,7 @@ export function EditProspectForm({ prospect, onSuccess }: EditProspectFormProps)
       interestLevel: prospect.interestLevel as InsertProspect["interestLevel"],
       notes: prospect.notes ?? "",
       salaryK: prospect.salaryK ?? null,
+      location: prospect.location ?? "",
     },
   });
 
@@ -126,6 +127,25 @@ export function EditProspectForm({ prospect, onSuccess }: EditProspectFormProps)
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">k</span>
                 </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="location"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Location (optional)</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="e.g. San Francisco"
+                  {...field}
+                  value={field.value ?? ""}
+                  data-testid="input-edit-location"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
