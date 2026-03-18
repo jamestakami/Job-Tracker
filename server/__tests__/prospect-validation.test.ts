@@ -89,3 +89,70 @@ describe("salary validation", () => {
     expect(result.errors).toHaveLength(0);
   });
 });
+
+describe("location validation", () => {
+  test("accepts a valid city name", () => {
+    const result = validateProspect({
+      companyName: "Google",
+      roleTitle: "Software Engineer",
+      location: "San Francisco",
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toHaveLength(0);
+  });
+
+  test("accepts a multi-word city name", () => {
+    const result = validateProspect({
+      companyName: "Google",
+      roleTitle: "Software Engineer",
+      location: "New York City",
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toHaveLength(0);
+  });
+
+  test("accepts a null location", () => {
+    const result = validateProspect({
+      companyName: "Google",
+      roleTitle: "Software Engineer",
+      location: null,
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toHaveLength(0);
+  });
+
+  test("accepts a prospect with no location field", () => {
+    const result = validateProspect({
+      companyName: "Google",
+      roleTitle: "Software Engineer",
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toHaveLength(0);
+  });
+
+  test("rejects a whitespace-only location", () => {
+    const result = validateProspect({
+      companyName: "Google",
+      roleTitle: "Software Engineer",
+      location: "   ",
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain("Location must be a non-empty city name");
+  });
+
+  test("rejects an empty string location", () => {
+    const result = validateProspect({
+      companyName: "Google",
+      roleTitle: "Software Engineer",
+      location: "",
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain("Location must be a non-empty city name");
+  });
+});
