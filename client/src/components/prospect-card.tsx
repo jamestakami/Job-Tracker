@@ -105,6 +105,11 @@ export function ProspectCard({ prospect }: { prospect: Prospect }) {
 
         <div className="flex items-center gap-1.5 flex-wrap">
           <InterestIndicator level={prospect.interestLevel} />
+          {prospect.salaryK != null && (
+            <span className="text-xs text-muted-foreground" data-testid={`text-salary-${prospect.id}`}>
+              ${prospect.salaryK.toLocaleString()}k
+            </span>
+          )}
         </div>
 
         {prospect.jobUrl && (

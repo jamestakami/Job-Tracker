@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertProspectSchema, STATUSES, INTEREST_LEVELS } from "@shared/schema";
@@ -32,6 +33,9 @@ interface EditProspectFormProps {
 
 export function EditProspectForm({ prospect, onSuccess }: EditProspectFormProps) {
   const { toast } = useToast();
+  const [salaryDisplay, setSalaryDisplay] = useState(
+    prospect.salaryK != null ? prospect.salaryK.toLocaleString() : ""
+  );
 
   const form = useForm<InsertProspect>({
     resolver: zodResolver(insertProspectSchema),
@@ -42,6 +46,7 @@ export function EditProspectForm({ prospect, onSuccess }: EditProspectFormProps)
       status: prospect.status as InsertProspect["status"],
       interestLevel: prospect.interestLevel as InsertProspect["interestLevel"],
       notes: prospect.notes ?? "",
+      salaryK: prospect.salaryK ?? null,
     },
   });
 
@@ -58,6 +63,18 @@ export function EditProspectForm({ prospect, onSuccess }: EditProspectFormProps)
       toast({ title: "Failed to update prospect", variant: "destructive" });
     },
   });
+
+  function handleSalaryChange(raw: string) {
+    const digits = raw.replace(/,/g, "").replace(/\D/g, "");
+    if (digits === "") {
+      setSalaryDisplay("");
+      form.setValue("salaryK", null, { shouldValidate: true });
+      return;
+    }
+    const num = parseInt(digits, 10);
+    setSalaryDisplay(num.toLocaleString());
+    form.setValue("salaryK", num, { shouldValidate: true });
+  }
 
   return (
     <Form {...form}>
@@ -84,6 +101,31 @@ export function EditProspectForm({ prospect, onSuccess }: EditProspectFormProps)
               <FormLabel>Role Title</FormLabel>
               <FormControl>
                 <Input placeholder="e.g. Product Manager" {...field} data-testid="input-edit-role-title" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="salaryK"
+          render={() => (
+            <FormItem>
+              <FormLabel>Salary in thousands (optional)</FormLabel>
+              <FormControl>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                  <Input
+                    className="pl-6 pr-8"
+                    placeholder="e.g. 215"
+                    value={salaryDisplay}
+                    onChange={(e) => handleSalaryChange(e.target.value)}
+                    inputMode="numeric"
+                    data-testid="input-edit-salary"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">k</span>
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
