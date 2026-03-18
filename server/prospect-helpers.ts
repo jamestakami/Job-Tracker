@@ -39,6 +39,13 @@ export function validateProspect(data: Record<string, unknown>): { valid: boolea
     }
   }
 
+  if (data.salaryK !== undefined && data.salaryK !== null) {
+    const salary = data.salaryK;
+    if (typeof salary !== "number" || !Number.isInteger(salary) || salary < 0 || salary > 10000) {
+      errors.push("Salary must be a whole number between 0 and 10,000");
+    }
+  }
+
   return { valid: errors.length === 0, errors };
 }
 

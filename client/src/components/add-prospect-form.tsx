@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertProspectSchema, STATUSES, INTEREST_LEVELS } from "@shared/schema";
@@ -27,6 +28,7 @@ import { Loader2 } from "lucide-react";
 
 export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
   const { toast } = useToast();
+  const [salaryDisplay, setSalaryDisplay] = useState("");
 
   const form = useForm<InsertProspect>({
     resolver: zodResolver(insertProspectSchema),
@@ -37,6 +39,7 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
       status: "Bookmarked",
       interestLevel: "Medium",
       notes: "",
+      salaryK: null,
     },
   });
 
@@ -47,6 +50,7 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/prospects"] });
       form.reset();
+      setSalaryDisplay("");
       toast({ title: "Prospect added successfully" });
       onSuccess?.();
     },
@@ -54,6 +58,18 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
       toast({ title: "Failed to add prospect", variant: "destructive" });
     },
   });
+
+  function handleSalaryChange(raw: string) {
+    const digits = raw.replace(/,/g, "").replace(/\D/g, "");
+    if (digits === "") {
+      setSalaryDisplay("");
+      form.setValue("salaryK", null, { shouldValidate: true });
+      return;
+    }
+    const num = parseInt(digits, 10);
+    setSalaryDisplay(num.toLocaleString());
+    form.setValue("salaryK", num, { shouldValidate: true });
+  }
 
   return (
     <Form {...form}>
@@ -80,6 +96,31 @@ export function AddProspectForm({ onSuccess }: { onSuccess?: () => void }) {
               <FormLabel>Role Title</FormLabel>
               <FormControl>
                 <Input placeholder="e.g. Product Manager" {...field} data-testid="input-role-title" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="salaryK"
+          render={() => (
+            <FormItem>
+              <FormLabel>Salary in thousands (optional)</FormLabel>
+              <FormControl>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                  <Input
+                    className="pl-6 pr-8"
+                    placeholder="e.g. 215"
+                    value={salaryDisplay}
+                    onChange={(e) => handleSalaryChange(e.target.value)}
+                    inputMode="numeric"
+                    data-testid="input-salary"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">k</span>
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
